@@ -39,7 +39,7 @@ export function ProgressView({ task, compact }: { task: Task; compact?: boolean 
 }
 
 export function OutlookBadge({ outlook }: { outlook: Outlook }) {
-  return <span className={`badge ol-${outlook}`}>{outlook === 'at_risk' ? '⚠ ' : ''}{OUTLOOK[outlook]}</span>
+  return <span className={`badge ol-${outlook}`}>{OUTLOOK[outlook]}</span>
 }
 
 /** 最後の報告（ひとこと・日時）を 1 行で */

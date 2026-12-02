@@ -9,7 +9,7 @@
 | API | FastAPI 0.165（REST）・Pydantic 2・SQLAlchemy 2.1・Alembic（マイグレーション） |
 | DB | PostgreSQL 17（Docker） |
 | 認証 | Cookie のセッション（HttpOnly・SameSite=Lax）、パスワードは Argon2 |
-| テスト | pytest 45 件（API・権限・DB 制約）＋ Vitest 22 件（画面） |
+| テスト | pytest 45 件（API・権限・DB 制約）＋ Vitest 23 件（画面） |
 
 ## 構成
 

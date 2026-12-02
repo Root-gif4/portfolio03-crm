@@ -130,12 +130,12 @@ describe('画面', () => {
       }),
     })
     renderApp('/')
-    const open = await screen.findByRole('link', { name: /進行中の案件 17 件/ })
+    const open = await screen.findByRole('link', { name: /進行中の案件 17件/ })
     expect(open).toHaveAttribute('href', '/projects?status=open')
     expect(screen.getByRole('link', { name: /見込み金額の合計/ })).toHaveAttribute('href', '/projects?status=open&sort=amount')
-    expect(screen.getByRole('link', { name: /あなたの期限切れタスク 2 件/ })).toHaveAttribute('href', '/tasks?overdue=1&mine=1')
+    expect(screen.getByRole('link', { name: /あなたの期限切れタスク 2件/ })).toHaveAttribute('href', '/tasks?overdue=1&mine=1')
     // 顧客数・今月の受注は表示だけ（リンクではない）
-    expect(screen.queryByRole('link', { name: /顧客 15 社/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /顧客 15社/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /今月の受注/ })).not.toBeInTheDocument()
   })
 
@@ -273,7 +273,7 @@ describe('画面', () => {
     await userEvent.click(screen.getByRole('button', { name: '遅れそう' }))
     await waitFor(() => expect(sent[0]).toEqual({ outlook: 'at_risk', note: '', version: 5 }))
     // 押したあとも開いたまま（読み直しても閉じたり鳴り直したりしない）
-    expect(await screen.findByText('⚠ 遅れそう')).toBeInTheDocument()
+    expect(await screen.findByText('遅れそう', { selector: '.badge' })).toBeInTheDocument()
     expect(screen.getByRole('dialog', { name: '期限のお知らせ' })).toBeInTheDocument()
   })
 
@@ -310,5 +310,27 @@ describe('画面', () => {
     renderApp('/team')
     await waitFor(() => expect(screen.queryByRole('heading', { name: 'チームの状況' })).not.toBeInTheDocument())
     expect(screen.queryByRole('link', { name: /チームの状況/ })).not.toBeInTheDocument()
+  })
+
+  it('予定表：スマホの幅では帯ではなく文字の一覧にする', async () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('max-width'), addEventListener: () => undefined, removeEventListener: () => undefined }))
+    mockApi({
+      '/api/auth/me': () => json(member),
+      '/api/tasks': () => json(emptyPage),
+      '/api/users/options': () => json([]),
+      '/api/schedule': () => json({
+        start: '2026-11-01', end: '2026-11-30', today: '2026-11-23', truncated: false,
+        projects: [{
+          id: 1, name: '業務システム導入', status: 'proposal', amount: 1, customer: { id: 1, name: '顧客A' }, owner: { id: 3, name: '鈴木 美咲' },
+          start_date: '2026-10-20', expected_close_date: '2026-12-10',
+          tasks: [{ id: 5, title: 'デモの準備', status: 'doing', priority: 'medium', start_date: '2026-11-18', due_date: '2026-11-25', assignee: null, overdue: false }],
+        }],
+      }),
+    })
+    renderApp('/schedule?from=2026-11-01')
+    expect(await screen.findByText('10/20 → 12/10')).toBeInTheDocument()
+    expect(screen.getByText(/11\/18 → 11\/25・対応中/)).toBeInTheDocument()
+    expect(screen.queryByTitle(/デモの準備（対応中）/)).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '今月へ戻る' })).toBeInTheDocument()
   })
 })

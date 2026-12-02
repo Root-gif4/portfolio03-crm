@@ -38,9 +38,10 @@ export function Login() {
           <img src="/favicon.svg" alt="" width={40} height={40} />
           <div>
             <strong>顧客・案件管理</strong>
-            <span>ログインしてください</span>
+            <span>営業チーム用</span>
           </div>
         </div>
+        <p className="login-lead">顧客・案件・タスクをチームでまとめて管理します。メールアドレスとパスワードでログインしてください。</p>
         <ErrorBox error={error} />
         <div className="field">
           <label htmlFor="email">メールアドレス</label>
@@ -51,7 +52,7 @@ export function Login() {
           <input id="password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required maxLength={128} />
         </div>
         <button type="submit" className="btn btn-primary btn-block" disabled={busy}>{busy ? 'ログインしています…' : 'ログイン'}</button>
-        <p className="hint center">続けて 5 回間違えると、15 分ほどログインできなくなります。</p>
+        <p className="hint center">続けて 5回間違えると、15分ほどログインできなくなります。</p>
       </form>
     </div>
   )
