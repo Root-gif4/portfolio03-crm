@@ -127,7 +127,7 @@ export function Pagination({ page, perPage, total, onChange }: { page: number; p
   const to = Math.min(total, page * perPage)
   return (
     <div className="pagination">
-      <span className="muted">{total.toLocaleString()} 件中 {from}–{to} 件</span>
+      <span className="muted">{total.toLocaleString()}件中 {from}–{to}件</span>
       <div>
         <button type="button" className="btn btn-sm" disabled={page <= 1} onClick={() => onChange(page - 1)}>前へ</button>
         <span className="page-no">{page} / {pages}</span>

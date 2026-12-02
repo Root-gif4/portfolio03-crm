@@ -44,7 +44,7 @@ export function Layout() {
           <img src="/favicon.svg" alt="" width={30} height={30} />
           <div>
             <strong>顧客・案件管理</strong>
-            <span>CRM</span>
+            <span>営業チーム用</span>
           </div>
         </div>
         <nav>
@@ -82,8 +82,8 @@ export function Layout() {
       </aside>
       <div className="main">
         <header className="topbar">
-          <button type="button" className="icon-btn menu-btn" onClick={() => setOpen(!open)} aria-label="メニューを開く">
-            <Icon name="menu" />
+          <button type="button" className="btn btn-sm menu-btn" onClick={() => setOpen(!open)} aria-expanded={open}>
+            <Icon name="menu" size={16} /> メニュー
           </button>
           <span className="topbar-title">顧客・案件管理</span>
         </header>

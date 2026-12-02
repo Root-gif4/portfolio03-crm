@@ -131,7 +131,7 @@ export function Tasks() {
           <button type="button" className={`chip ${f.mine === '1' ? 'on' : ''}`} onClick={() => setF({ mine: f.mine === '1' ? '' : '1', assignee_id: '' })}>自分のタスク</button>
           <button type="button" className={`chip chip-warn ${f.overdue === '1' ? 'on' : ''}`} onClick={() => setF({ overdue: f.overdue === '1' ? '' : '1' })}>期限切れだけ</button>
           <button type="button" className={`chip chip-warn ${f.at_risk === '1' ? 'on' : ''}`} onClick={() => setF({ at_risk: f.at_risk === '1' ? '' : '1' })}>遅れそうだけ</button>
-          <button type="button" className={`chip ${f.stale === '1' ? 'on' : ''}`} onClick={() => setF({ stale: f.stale === '1' ? '' : '1' })}>止まっている（7 日報告なし）</button>
+          <button type="button" className={`chip ${f.stale === '1' ? 'on' : ''}`} onClick={() => setF({ stale: f.stale === '1' ? '' : '1' })}>止まっている（7日報告なし）</button>
         </div>
         <div className="filters">
           <label className="search">

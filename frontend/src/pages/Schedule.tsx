@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import type { CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { Icon } from '../components/Icon'
 import { Card, Empty, ErrorBox, Loading, PageHeader, ProjectBadge } from '../components/ui'
@@ -11,10 +11,26 @@ import type { Schedule as S, ScheduleProject, ScheduleTask } from '../lib/types'
 const thisMonth = () => `${todayJst().slice(0, 7)}-01`
 const monthLabel = (s: string) => `${s.slice(0, 4)}年${Number(s.slice(5, 7))}月`
 
+/** 画面の幅が狭い（スマホ）かどうか。幅が変わったら追いかける */
+function useNarrow(query = '(max-width: 760px)') {
+  const get = () => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia(query).matches
+  const [narrow, setNarrow] = useState(get)
+  useEffect(() => {
+    if (!window.matchMedia) return
+    const m = window.matchMedia(query)
+    const on = () => setNarrow(m.matches)
+    m.addEventListener('change', on)
+    return () => m.removeEventListener('change', on)
+  }, [query])
+  return narrow
+}
+
 /** 予定表：案件とタスクを「開始日 → 期限（受注予定日）」の帯で並べる（ガントチャート） */
+// 広い画面は帯（ガントチャート）、スマホは文字の一覧にする（帯は細くなって読めないため）
 export function Schedule() {
   const [f, setF] = useFilters({ from: thisMonth(), span: '1', who: '', closed: '', tasks: '1' })
   const { data: users = [] } = useUserOptions()
+  const narrow = useNarrow()
   const span = f.span === '3' ? 3 : 1
   const start = /^\d{4}-\d{2}-01$/.test(f.from) ? f.from : thisMonth()
   const end = addDays(addMonths(start, span), -1)
@@ -28,18 +44,18 @@ export function Schedule() {
 
   return (
     <>
-      <PageHeader title="予定表" description="どの案件・タスクを、いつからいつまでに進めるかを帯で表示します。帯を押すと案件のページが開きます。" />
+      <PageHeader title="予定表" description={narrow ? 'どの案件・タスクを、いつからいつまでに進めるかを並べます。案件の名前を押すと、案件のページが開きます。' : 'どの案件・タスクを、いつからいつまでに進めるかを帯で表示します。帯を押すと案件のページが開きます。'} />
       <Card>
         <div className="filters schedule-filters">
           <div className="segmented" role="group" aria-label="月の移動">
             <button type="button" onClick={() => setF({ from: addMonths(start, -span) })} aria-label="前へ"><Icon name="prev" size={16} /></button>
-            <button type="button" onClick={() => setF({ from: thisMonth() })}>今月</button>
+            <button type="button" onClick={() => setF({ from: thisMonth() })}>今月へ戻る</button>
             <button type="button" onClick={() => setF({ from: addMonths(start, span) })} aria-label="次へ"><Icon name="next" size={16} /></button>
           </div>
           <strong className="range-label">{span === 1 ? monthLabel(start) : `${monthLabel(start)} 〜 ${monthLabel(end)}`}</strong>
           <div className="segmented" role="group" aria-label="表示する長さ">
-            <button type="button" className={span === 1 ? 'on' : ''} onClick={() => setF({ span: '1' })}>1 か月</button>
-            <button type="button" className={span === 3 ? 'on' : ''} onClick={() => setF({ span: '3' })}>3 か月</button>
+            <button type="button" className={span === 1 ? 'on' : ''} onClick={() => setF({ span: '1' })}>1か月</button>
+            <button type="button" className={span === 3 ? 'on' : ''} onClick={() => setF({ span: '3' })}>3か月</button>
           </div>
           <select value={f.who} onChange={(e) => setF({ who: e.target.value })} aria-label="担当者">
             <option value="">担当者：すべて</option>
@@ -49,14 +65,14 @@ export function Schedule() {
           <label className="check"><input type="checkbox" checked={f.tasks === '1'} onChange={(e) => setF({ tasks: e.target.checked ? '1' : '0' })} /> タスクも表示</label>
           <label className="check"><input type="checkbox" checked={f.closed === '1'} onChange={(e) => setF({ closed: e.target.checked ? '1' : '' })} /> 受注・失注も表示</label>
         </div>
-        <Legend />
+        {!narrow && <Legend />}
         <ErrorBox error={error} />
         {isLoading ? <Loading /> : data && (data.projects.length === 0 ? (
           <Empty icon="calendar" title="この期間の案件はありません">前後の月を見るか、担当者・表示の条件を変えてください。</Empty>
         ) : (
           <>
-            <Gantt data={data} span={span} showTasks={f.tasks === '1'} />
-            {data.truncated && <p className="hint">件数が多いため、最初の 200 件だけを表示しています。担当者で絞り込んでください。</p>}
+            {narrow ? <ScheduleList data={data} showTasks={f.tasks === '1'} /> : <Gantt data={data} span={span} showTasks={f.tasks === '1'} />}
+            {data.truncated && <p className="hint">件数が多いため、最初の 200件だけを表示しています。担当者で絞り込んでください。</p>}
           </>
         ))}
       </Card>
@@ -181,5 +197,35 @@ function TaskRow({ t, projectId, pct, range }: { t: ScheduleTask; projectId: num
           label={t.title} title={`${t.title}（${t.overdue ? '期限切れ' : TASK_STATUS[t.status]}）\n${t.start_date} → ${t.due_date ?? '期限なし'}`} />
       </div>
     </div>
+  )
+}
+
+/** 狭い画面（スマホ）用：帯の代わりに、期間を文字で並べる */
+function ScheduleList({ data, showTasks }: { data: S; showTasks: boolean }) {
+  return (
+    <ul className="schedule-list">
+      {data.projects.map((p) => (
+        <li key={p.id}>
+          <div className="schedule-head">
+            <Link to={`/projects/${p.id}`}><strong>{p.name}</strong></Link>
+            <ProjectBadge status={p.status} />
+          </div>
+          <p className="muted small">{p.customer.name}・担当 {p.owner.name}</p>
+          <p className="schedule-period">{shortDate(p.start_date)} → {p.expected_close_date ? shortDate(p.expected_close_date) : '受注予定日なし'}</p>
+          {showTasks && p.tasks.length > 0 && (
+            <ul className="schedule-tasks">
+              {p.tasks.map((t) => (
+                <li key={t.id} className={t.status === 'done' ? 'is-done' : ''}>
+                  <span>{t.title}</span>
+                  <span className={`small ${t.overdue ? 'due-over' : 'muted'}`}>
+                    {shortDate(t.start_date)} → {t.due_date ? shortDate(t.due_date) : '期限なし'}・{t.overdue ? '期限切れ' : TASK_STATUS[t.status]}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
   )
 }

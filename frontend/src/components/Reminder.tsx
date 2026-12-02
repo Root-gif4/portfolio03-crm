@@ -10,7 +10,7 @@ import { Icon } from './Icon'
 import { OutlookBadge, useReport } from './Report'
 import { Modal, PriorityBadge } from './ui'
 
-/** ログインしたとき（このタブで最初の 1 回）に、期限が近い・過ぎた自分のタスクを知らせる */
+/** ログインしたとき（このタブで最初の 1回）に、期限が近い・過ぎた自分のタスクを知らせる */
 export function DeadlineReminder() {
   const me = useMe()
   const navigate = useNavigate()
@@ -50,9 +50,9 @@ export function DeadlineReminder() {
         <button type="button" className="btn btn-primary" onClick={() => { close(); navigate('/tasks?mine=1') }}>自分のタスクを開く</button>
       </>}>
       <div className="reminder">
-        <p className="reminder-lead"><Icon name="bell" /> {me.name} さんの担当で、期限が過ぎた・{settings.days} 日以内に来るタスクが <strong>{data.total} 件</strong> あります。</p>
+        <p className="reminder-lead"><Icon name="bell" /> {me.name} さんの担当で、期限が過ぎた・{settings.days}日以内に来るタスクが <strong>{data.total}件</strong> あります。</p>
         {overdue.length > 0 && <ReminderList title={`期限切れ（${overdue.length}）`} tasks={overdue} today={today} danger onPick={close} />}
-        {soon.length > 0 && <ReminderList title={`${settings.days} 日以内（${soon.length}）`} tasks={soon} today={today} onPick={close} />}
+        {soon.length > 0 && <ReminderList title={`${settings.days}日以内（${soon.length}）`} tasks={soon} today={today} onPick={close} />}
         <p className="muted small">それぞれ「予定どおり」か「遅れそう」を押すと、マネージャーに見通しが伝わります（「チームの状況」に出ます）。お知らせの日数や音は「設定」で変えられます。</p>
       </div>
     </Modal>

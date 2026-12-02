@@ -5,7 +5,7 @@ import { Icon } from '../components/Icon'
 import { Card, ConfirmDialog, Empty, ErrorBox, Loading, PageHeader, Pagination, ProjectBadge, useToast } from '../components/ui'
 import { api } from '../lib/api'
 import { useMe } from '../lib/auth'
-import { ACTION, date, dateTime, manYen, PROJECT_STATUS, PROJECT_STATUS_ORDER, sinceLabel, yen } from '../lib/format'
+import { ACTION, date, dateTime, manYen, PROJECT_STATUS, PROJECT_STATUS_ORDER, shortDate, sinceLabel, yen } from '../lib/format'
 import { useFilters, useUserOptions } from '../lib/hooks'
 import type { AuditLog, Page, Project, ProjectStatus } from '../lib/types'
 import { ProjectForm, TaskForm } from './forms'
@@ -106,13 +106,14 @@ function Board({ projects }: { projects: Project[] }) {
           <div key={s} className={`board-col col-${s}`}>
             <div className="board-head">
               <ProjectBadge status={s} />
-              <span className="muted small">{items.length} 件・{manYen(total)}</span>
+              <span className="muted small">{items.length}件・{manYen(total)}</span>
             </div>
             {items.map((p) => (
               <Link key={p.id} to={`/projects/${p.id}`} className="board-card">
                 <strong>{p.name}</strong>
                 <span className="muted small">{p.customer.name}</span>
-                <span className="board-meta"><span>{yen(p.amount)}</span><span>{p.owner.name}</span></span>
+                <span className="board-meta"><span>担当 {p.owner.name}</span><span>受注予定 {shortDate(p.expected_close_date)}</span></span>
+                <span className="board-amount">{yen(p.amount)}</span>
               </Link>
             ))}
             {!items.length && <p className="muted small center">なし</p>}
@@ -189,11 +190,11 @@ export function ProjectDetail() {
             {!p.can_edit && <p className="hint">この案件を変更できるのは、担当者とマネージャー以上です。</p>}
           </Card>
           {me.can_view_audit && (
-            <Card title="この案件の履歴">
+            <Card title="この案件の履歴（新しい順）">
               {history?.items.length ? (
                 <ul className="timeline compact">
-                  {history.items.map((h) => (
-                    <li key={h.id}><span className={`dot act-${h.action}`} /><div><p>{h.summary}</p><p className="muted small">{dateTime(h.created_at)}・{h.user?.name ?? '—'}・{ACTION[h.action] ?? h.action}</p></div></li>
+                  {history.items.map((h, i) => (
+                    <li key={h.id}><span className={`dot act-${h.action}`} /><div><p>{i === 0 && <span className="badge latest">最新</span>} {h.summary}</p><p className="muted small">{dateTime(h.created_at)}・{h.user?.name ?? '—'}・{ACTION[h.action] ?? h.action}</p></div></li>
                   ))}
                 </ul>
               ) : <p className="muted small">履歴はまだありません。</p>}
@@ -204,7 +205,7 @@ export function ProjectDetail() {
       {editing && <ProjectForm open project={p} onClose={() => setEditing(false)} />}
       {addingTask && <TaskForm open projectId={p.id} onClose={() => setAddingTask(false)} />}
       <ConfirmDialog open={deleting} title="案件を削除" danger confirmLabel="削除する" busy={del.isPending}
-        message={<>「{p.name}」と、そのタスク {p.task_total} 件を削除します。削除した記録は操作履歴に残ります。</>}
+        message={<>「{p.name}」と、そのタスク {p.task_total}件を削除します。削除した記録は操作履歴に残ります。</>}
         onConfirm={() => del.mutate()} onClose={() => setDeleting(false)} />
     </>
   )

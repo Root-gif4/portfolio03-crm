@@ -31,13 +31,13 @@ export function Team() {
               <table className="table team-table">
                 <thead><tr>
                   <th>メンバー</th><th className="num">未完了</th><th className="num">対応中</th><th className="num">期限切れ</th>
-                  <th className="num">7 日以内</th><th className="num">遅れそう</th><th className="num">止まっている</th>
+                  <th className="num">7日以内</th><th className="num">遅れそう</th><th className="num">止まっている</th>
                   <th>平均の進み具合</th><th>最後の報告</th>
                 </tr></thead>
                 <tbody>{data.members.map((m) => <MemberRow key={m.id ?? 'none'} m={m} />)}</tbody>
               </table>
             </div>
-            <p className="hint">「止まっている」は、{data.stale_days} 日以上、報告も変更もない未完了のタスクです。</p>
+            <p className="hint">「止まっている」は、{data.stale_days}日以上、報告も変更もない未完了のタスクです。</p>
           </Card>
 
           <div className="grid-2">
@@ -46,7 +46,7 @@ export function Team() {
             <WatchCard title="期限切れのタスク" icon="clock" danger tasks={data.overdue} today={data.today}
               empty="期限切れのタスクはありません。" to="/tasks?overdue=1" />
           </div>
-          <WatchCard title={`止まっているタスク（${data.stale_days} 日以上報告なし）`} icon="info" tasks={data.stale} today={data.today}
+          <WatchCard title={`止まっているタスク（${data.stale_days}日以上報告なし）`} icon="info" tasks={data.stale} today={data.today}
             empty="止まっているタスクはありません。" to="/tasks?stale=1" />
         </>
       )}

@@ -6,7 +6,7 @@ import { fieldErrors } from '../components/ui'
 
 describe('format', () => {
   it('金額', () => {
-    expect(yen(1500000)).toBe('￥1,500,000')
+    expect(yen(1500000)).toBe('1,500,000円')
     expect(manYen(38_300_000)).toBe('3,830万円')
     expect(manYen(250_000_000)).toBe('2.5億円')
     expect(manYen(5000)).toBe('5,000円')

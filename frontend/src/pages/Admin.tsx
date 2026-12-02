@@ -89,7 +89,7 @@ function UserForm({ user, onClose }: { user?: User; onClose: () => void }) {
         {user ? (
           <label className="check"><input type="checkbox" checked={v.active} onChange={(e) => setV({ ...v, active: e.target.checked })} /> 使用中（外すとログインできなくなります）</label>
         ) : (
-          <Field label="最初のパスワード" required error={errs.password} hint="10 文字以上で、英字と数字（または記号）を混ぜます。本人に伝え、ログイン後に変えてもらってください。">
+          <Field label="最初のパスワード" required error={errs.password} hint="10文字以上で、英字と数字（または記号）を混ぜます。本人に伝え、ログイン後に変えてもらってください。">
             {(id) => <input id={id} type="password" autoComplete="new-password" value={v.password} onChange={(e) => setV({ ...v, password: e.target.value })} required maxLength={128} />}
           </Field>
         )}
@@ -112,7 +112,7 @@ function ResetPassword({ user, onClose }: { user: User; onClose: () => void }) {
       <form id="reset-form" onSubmit={(e) => { e.preventDefault(); save.mutate() }} className="form-stack">
         {!Object.keys(errs).length && <ErrorBox error={save.error} />}
         <p className="muted">再設定すると、その人のログインはすべて切れます。ロックも解除されます。</p>
-        <Field label="新しいパスワード" required error={errs.new_password} hint="10 文字以上、英字と数字（または記号）を混ぜる">
+        <Field label="新しいパスワード" required error={errs.new_password} hint="10文字以上、英字と数字（または記号）を混ぜる">
           {(id) => <input id={id} type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} required maxLength={128} />}
         </Field>
       </form>
@@ -221,11 +221,11 @@ export function Settings() {
             <dt>最後のログイン</dt><dd>{dateTime(me.last_login_at)}</dd>
           </dl>
         </Card>
-        <Card title="パスワードの変更">
+        <Card title="パスワードの変更" actions={<span className="muted small">「変更する」で保存</span>}>
           <form onSubmit={submit} className="form-stack">
             {!Object.keys(errs).length && <ErrorBox error={save.error} />}
             <Field label="今のパスワード" required error={errs.current_password}>{(id) => <input id={id} type="password" autoComplete="current-password" value={v.current_password} onChange={(e) => setV({ ...v, current_password: e.target.value })} required maxLength={128} />}</Field>
-            <Field label="新しいパスワード" required error={errs.new_password} hint="10 文字以上で、英字と数字（または記号）を混ぜます">{(id) => <input id={id} type="password" autoComplete="new-password" value={v.new_password} onChange={(e) => setV({ ...v, new_password: e.target.value })} required maxLength={128} />}</Field>
+            <Field label="新しいパスワード" required error={errs.new_password} hint="10文字以上で、英字と数字（または記号）を混ぜます">{(id) => <input id={id} type="password" autoComplete="new-password" value={v.new_password} onChange={(e) => setV({ ...v, new_password: e.target.value })} required maxLength={128} />}</Field>
             <Field label="新しいパスワード（確認）" required error={mismatch ? '上と同じパスワードを入れてください' : undefined}>{(id) => <input id={id} type="password" autoComplete="new-password" value={v.confirm} onChange={(e) => setV({ ...v, confirm: e.target.value })} required maxLength={128} />}</Field>
             <div><button type="submit" className="btn btn-primary" disabled={save.isPending}>変更する</button></div>
           </form>
@@ -246,19 +246,26 @@ function ReminderSettingsCard() {
     toast('success', '期限のお知らせの設定を保存しました')
   }
   return (
-    <Card title="期限のお知らせ">
-      <p className="muted small" style={{ marginTop: 0 }}>ログインしたときに、あなたが担当のタスクのうち、期限が過ぎたものと近いものをお知らせします（この PC のこのブラウザに保存します）。</p>
-      <div className="form-stack reminder-settings">
-        <label className="check"><input type="checkbox" checked={r.enabled} onChange={(e) => update({ enabled: e.target.checked })} /> ログインしたときにお知らせする</label>
-        <label className="check">
-          期限の
+    <Card title="期限のお知らせ" actions={<span className="muted small">変えるとすぐ保存されます</span>}>
+      <p className="muted small" style={{ marginTop: 0 }}>ログインしたときに、あなたが担当のタスクのうち、期限が過ぎたものと近いものをお知らせします。設定はこの PC のこのブラウザに保存します。</p>
+      <div className="setting-list">
+        <div className="setting-row">
+          <div><p className="setting-name">お知らせを出す</p><p className="setting-desc">ログインした直後に 1 回だけ出します</p></div>
+          <input type="checkbox" checked={r.enabled} onChange={(e) => update({ enabled: e.target.checked })} aria-label="ログインしたときにお知らせする" />
+        </div>
+        <div className="setting-row">
+          <div><p className="setting-name">何日前から知らせるか</p><p className="setting-desc">期限切れのタスクは日数に関係なく出します</p></div>
           <select value={r.days} onChange={(e) => update({ days: Number(e.target.value) })} disabled={!r.enabled} aria-label="何日前から知らせるか" className="inline-select">
-            {REMINDER_DAY_CHOICES.map((d) => <option key={d} value={d}>{d} 日前</option>)}
+            {REMINDER_DAY_CHOICES.map((d) => <option key={d} value={d}>{d}日前</option>)}
           </select>
-          から知らせる
-        </label>
-        <label className="check"><input type="checkbox" checked={r.sound} onChange={(e) => update({ sound: e.target.checked })} disabled={!r.enabled} /> 音を鳴らす</label>
-        <div><button type="button" className="btn btn-sm" onClick={playChime}><Icon name="bell" size={16} /> 音を試す</button></div>
+        </div>
+        <div className="setting-row">
+          <div><p className="setting-name">音を鳴らす</p><p className="setting-desc">お知らせと一緒に短い音を 2 回鳴らします</p></div>
+          <div className="setting-ctrl">
+            <button type="button" className="btn btn-sm" onClick={playChime}>音を試す</button>
+            <input type="checkbox" checked={r.sound} onChange={(e) => update({ sound: e.target.checked })} disabled={!r.enabled} aria-label="音を鳴らす" />
+          </div>
+        </div>
       </div>
     </Card>
   )

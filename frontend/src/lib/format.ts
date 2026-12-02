@@ -24,8 +24,8 @@ export const ACTION: Record<string, string> = {
 }
 export const ENTITY: Record<string, string> = { customer: '顧客', project: '案件', task: 'タスク', user: 'ユーザー', seed: '見本データ' }
 
-const yenFmt = new Intl.NumberFormat('ja-JP', { style: 'currency', currency: 'JPY' })
-export const yen = (n: number) => yenFmt.format(n)
+/** 金額「1,500,000円」（全角の「￥」を使わず、万円・億円の表示とそろえる） */
+export const yen = (n: number) => `${n.toLocaleString('ja-JP')}円`
 
 /** 「120万円」のように短く（グラフの目盛り用） */
 export function manYen(n: number): string {
